@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sopa de Amor ♥ | Para Janer</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-1: #140b24;
+      --bg-2: #24113d;
+      --card: rgba(34, 19, 58, 0.84);
+      --pink: #ff85b3;
+      --lavender: #c8a2ff;
+      --lilac-soft: #f0d9ff;
+      --mint: #8df5e2;
+      --text: #fff5fa;
+      --muted: #d2c1e8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(255, 133, 179, 0.25), transparent 40%),
+        radial-gradient(circle at 85% 20%, rgba(200, 162, 255, 0.25), transparent 45%),
+        radial-gradient(circle at 50% 90%, rgba(141, 245, 226, 0.14), transparent 45%),
+        linear-gradient(160deg, var(--bg-1), var(--bg-2));
+      color: var(--text);
+      font-family: "Outfit", system-ui, -apple-system, sans-serif;
+      display: flex;
+      justify-content: center;
+      padding: 1.6rem 0.9rem 3.5rem;
+      overflow-x: hidden;
+    }
+
+    .sparkles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .sparkle {
+      position: absolute;
+      bottom: -20px;
+      opacity: 0;
+      animation: floatUp linear infinite;
+      text-shadow: 0 0 10px rgba(255, 133, 179, 0.65);
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(0.7); opacity: 0; }
+      20% { opacity: 0.7; }
+      80% { opacity: 0.5; }
+      100% { transform: translateY(-108vh) scale(1.15); opacity: 0; }
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    .app {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 560px;
+    }
+
+    .header { text-align: center; margin-bottom: 1.1rem; }
+
+    .badge {
+      display: inline-block;
+      padding: 0.28rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--lilac-soft);
+      background: rgba(200, 162, 255, 0.16);
+      border: 1px solid rgba(200, 162, 255, 0.38);
+      margin-bottom: 0.6rem;
+    }
+
+    h1 {
+      font-family: "Fredoka", system-ui, sans-serif;
+      font-size: clamp(1.75rem, 6vw, 2.25rem);
+      font-weight: 600;
+      background: linear-gradient(90deg, #ffd1e6, #e0c3ff, #b3fff2);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 0.3rem;
+    }
+
+    .sub { color: var(--muted); font-size: 0.94rem; }
+
+    .words {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.42rem;
+      justify-content: center;
+      margin-bottom: 1.1rem;
+    }
+    .word-chip {
+      padding: 0.3rem 0.72rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      color: var(--lilac-soft);
+      background: rgba(200, 162, 255, 0.14);
+      border: 1px solid rgba(200, 162, 255, 0.38);
+      transition: all 0.25s ease;
+    }
+    .word-chip.found {
+      background: linear-gradient(135deg, rgba(141, 245, 226, 0.25), rgba(200, 162, 255, 0.28));
+      border-color: var(--mint);
+      color: var(--mint);
+      text-decoration: line-through;
+      transform: scale(0.96);
+    }
+
+    .board-wrap {
+      background: var(--card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1.5px solid rgba(255, 133, 179, 0.4);
+      border-radius: 22px;
+      padding: 0.75rem;
+      box-shadow: 0 18px 40px rgba(8, 3, 18, 0.45);
+      touch-action: none;
+      user-select: none;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(14, 1fr);
+      gap: 3px;
+    }
+
+    .cell {
+      aspect-ratio: 1;
+      display: grid;
+      place-items: center;
+      font-family: "Fredoka", system-ui, sans-serif;
+      font-weight: 600;
+      font-size: clamp(0.64rem, 2.7vw, 0.94rem);
+      border-radius: 7px;
+      color: #fff2f8;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .cell.selecting {
+      background: linear-gradient(135deg, #ff7eb3, #c8a2ff);
+      color: #1b0c2e;
+      transform: scale(1.06);
+    }
+    .cell.found {
+      background: linear-gradient(135deg, rgba(255, 77, 141, 0.78), rgba(169, 112, 255, 0.85));
+      color: #ffffff;
+      border-color: rgba(255, 214, 232, 0.55);
+    }
+
+    .status {
+      margin-top: 0.95rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      border-radius: 999px;
+      font-weight: 600;
+      transition: transform 0.15s ease, filter 0.2s ease;
+    }
+    button:active { transform: scale(0.96); }
+
+    button.reset {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--lilac-soft);
+      border: 1px solid rgba(200, 162, 255, 0.35);
+      padding: 0.45rem 1rem;
+      font-size: 0.85rem;
+    }
+
+    .reward {
+      display: none;
+      margin-top: 1.45rem;
+      background: var(--card);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 2px solid var(--pink);
+      border-radius: 26px;
+      padding: 1.35rem 1.2rem;
+      text-align: center;
+      box-shadow: 0 18px 45px rgba(255, 77, 141, 0.22);
+      animation: popIn 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reward.show { display: block; }
+    .reward h2 {
+      font-family: "Fredoka", system-ui, sans-serif;
+      font-size: 1.45rem;
+      color: #ffb8d6;
+      margin-bottom: 0.35rem;
+    }
+    .reward p { color: var(--muted); font-size: 0.93rem; margin-bottom: 0.95rem; }
+    .reward img {
+      width: 100%;
+      max-height: 460px;
+      object-fit: contain;
+      border-radius: 16px;
+      background: rgba(14, 7, 26, 0.7);
+      border: 1.5px solid rgba(255, 184, 214, 0.35);
+    }
+    .reward-actions {
+      margin-top: 1.05rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      justify-content: center;
+    }
+    .download-btn {
+      background: linear-gradient(135deg, #ff5d9e, #a970ff);
+      color: #fff;
+      padding: 0.78rem 1.35rem;
+      font-size: 0.95rem;
+    }
+    .open-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      color: var(--mint);
+      background: rgba(141, 245, 226, 0.1);
+      border: 1px solid rgba(141, 245, 226, 0.45);
+      padding: 0.74rem 1.2rem;
+      border-radius: 999px;
+      font-size: 0.93rem;
+      font-weight: 600;
+    }
+    .hint-msg { margin-top: 0.65rem; font-size: 0.82rem; color: var(--muted); min-height: 1.1em; }
+
+    @keyframes popIn {
+      from { transform: scale(0.92) translateY(10px); opacity: 0; }
+      to { transform: scale(1) translateY(0); opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="sparkles" id="sparkles"></div>
+  <canvas id="confetti-canvas"></canvas>
+
+  <div class="app">
+    <header class="header">
+      <span class="badge">♥ Mini juego para Janer ♥</span>
+      <h1>Sopa de Amor</h1>
+      <p class="sub">Encuentra las 15 palabras sobre nosotros para desbloquear tu sorpresa.</p>
+    </header>
+
+    <div id="words" class="words"></div>
+
+    <div class="board-wrap">
+      <div id="grid" class="grid"></div>
+    </div>
+
+    <div class="status">
+      <span id="counter">0 / 15 encontradas</span>
+      <button class="reset" id="reset-btn" type="button">↻ Reiniciar</button>
+    </div>
+
+    <section id="reward" class="reward">
+      <h2>¡Lo lograste, amor! 🎉♥</h2>
+      <p>Descarga tu imagen recompensa y escanea el código QR para abrir tu regalo.</p>
+      <img id="reward-img" src="recompensa-qr.jpeg" alt="Recompensa QR Janer y Brenda" />
+      <div class="reward-actions">
+        <button id="download-btn" class="download-btn" type="button">⬇ Descargar imagen</button>
+        <a class="open-link" href="recompensa-qr.jpeg" target="_blank" rel="noopener">Abrir imagen</a>
+      </div>
+      <p id="download-hint" class="hint-msg"></p>
+    </section>
+  </div>
+
+  <script>
+    const sparklesEl = document.getElementById("sparkles");
+    const sparkIcons = ["♥", "✦", "♡", "·"];
+    for (let i = 0; i < 18; i++) {
+      const s = document.createElement("span");
+      s.className = "sparkle";
+      s.textContent = sparkIcons[i % sparkIcons.length];
+      s.style.left = `${(i * 6.1) % 100}%`;
+      s.style.fontSize = `${12 + (i % 10)}px`;
+      s.style.color = i % 2 === 0 ? "#ff85b3" : "#c8a2ff";
+      s.style.animationDuration = `${8 + (i % 6) * 1.4}s`;
+      s.style.animationDelay = `${(i % 7) * 0.9}s`;
+      sparklesEl.appendChild(s);
+    }
+
+    const canvas = document.getElementById("confetti-canvas");
+    const ctx = canvas.getContext("2d");
+    let confettiPieces = [];
+    let confettiAnim = null;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    function launchConfetti() {
+      const colors = ["#ff85b3", "#ff4d8d", "#c8a2ff", "#8df5e2", "#ffe066", "#ffffff"];
+      confettiPieces = Array.from({ length: 150 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * canvas.height * 0.5,
+        w: 6 + Math.random() * 8,
+        h: 5 + Math.random() * 6,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vx: (Math.random() - 0.5) * 4,
+        vy: 3 + Math.random() * 4.5,
+        rot: Math.random() * 360,
+        vrot: (Math.random() - 0.5) * 10
+      }));
+
+      let frames = 0;
+      if (confettiAnim) cancelAnimationFrame(confettiAnim);
+
+      function tick() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (const p of confettiPieces) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vrot;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        }
+        frames++;
+        if (frames < 260) {
+          confettiAnim = requestAnimationFrame(tick);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      tick();
+    }
+
+    const SIZE = 14;
+    const WORDS = [
+      "MINECRAFT", "OCTUBRE", "SIEMPRE", "BRENDA", "ABRAZOS",
+      "CARINO", "REGALO", "JANER", "NOVIOS", "FUTBOL",
+      "JUNTOS", "BESOS", "AMOR", "CARTA", "GATO"
+    ];
+    const DIRS = [
+      [0, 1], [1, 0], [1, 1], [-1, 1],
+      [0, -1], [-1, 0], [-1, -1], [1, -1]
+    ];
+    const LETTERS = "ABCDEFGHIJKLMNÑOPQRSTUVWXYZ";
+
+    const gridEl = document.getElementById("grid");
+    const wordsEl = document.getElementById("words");
+    const counterEl = document.getElementById("counter");
+    const rewardEl = document.getElementById("reward");
+    const rewardImg = document.getElementById("reward-img");
+    const downloadBtn = document.getElementById("download-btn");
+    const downloadHint = document.getElementById("download-hint");
+
+    let board = [];
+    let foundWords = new Set();
+    let foundCells = new Set();
+    let dragging = false;
+    let startCell = null;
+    let currentPath = [];
+    let celebrated = false;
+
+    function tryPlaceAllWords(orderedWords) {
+      const grid = Array.from({ length: SIZE }, () => Array(SIZE).fill(""));
+
+      function backtrack(idx) {
+        if (idx === orderedWords.length) return grid;
+        const word = orderedWords[idx];
+        const dirs = [...DIRS].sort(() => Math.random() - 0.5);
+
+        for (let attempt = 0; attempt < 220; attempt++) {
+          const [dr, dc] = dirs[attempt % dirs.length];
+          const r0 = Math.floor(Math.random() * SIZE);
+          const c0 = Math.floor(Math.random() * SIZE);
+          const rEnd = r0 + dr * (word.length - 1);
+          const cEnd = c0 + dc * (word.length - 1);
+          if (rEnd < 0 || rEnd >= SIZE || cEnd < 0 || cEnd >= SIZE) continue;
+
+          let fits = true;
+          const written = [];
+          for (let i = 0; i < word.length; i++) {
+            const r = r0 + dr * i;
+            const c = c0 + dc * i;
+            const ch = word[i];
+            if (grid[r][c] !== "" && grid[r][c] !== ch) {
+              fits = false;
+              break;
+            }
+            if (grid[r][c] === "") written.push([r, c]);
+          }
+          if (!fits) continue;
+
+          for (let i = 0; i < word.length; i++) {
+            grid[r0 + dr * i][c0 + dc * i] = word[i];
+          }
+          const solved = backtrack(idx + 1);
+          if (solved) return solved;
+
+          for (const [r, c] of written) grid[r][c] = "";
+        }
+        return null;
+      }
+
+      const sorted = [...orderedWords].sort((a, b) => b.length - a.length);
+      return backtrack(0) || grid;
+    }
+
+    function buildBoard() {
+      const placed = tryPlaceAllWords(WORDS);
+      board = placed.map(row =>
+        row.map(ch => ch || LETTERS[Math.floor(Math.random() * LETTERS.length)])
+      );
+      renderWords();
+      renderGrid();
+    }
+
+    function renderWords() {
+      wordsEl.innerHTML = "";
+      for (const w of WORDS) {
+        const chip = document.createElement("span");
+        chip.className = "word-chip" + (foundWords.has(w) ? " found" : "");
+        chip.textContent = w;
+        wordsEl.appendChild(chip);
+      }
+      counterEl.textContent = `${foundWords.size} / ${WORDS.length} encontradas`;
+      if (foundWords.size === WORDS.length) {
+        rewardEl.classList.add("show");
+        if (!celebrated) {
+          celebrated = true;
+          launchConfetti();
+          setTimeout(() => rewardEl.scrollIntoView({ behavior: "smooth", block: "center" }), 250);
+        }
+      }
+    }
+
+    function renderGrid() {
+      gridEl.innerHTML = "";
+      for (let r = 0; r < SIZE; r++) {
+        for (let c = 0; c < SIZE; c++) {
+          const cell = document.createElement("div");
+          cell.className = "cell";
+          cell.dataset.r = r;
+          cell.dataset.c = c;
+          cell.textContent = board[r][c];
+          if (foundCells.has(`${r},${c}`)) cell.classList.add("found");
+          gridEl.appendChild(cell);
+        }
+      }
+    }
+
+    function getPath(a, b) {
+      const dr = b.r - a.r;
+      const dc = b.c - a.c;
+      if (dr !== 0 && dc !== 0 && Math.abs(dr) !== Math.abs(dc)) return [a];
+      const steps = Math.max(Math.abs(dr), Math.abs(dc));
+      const sr = Math.sign(dr);
+      const sc = Math.sign(dc);
+      const path = [];
+      for (let i = 0; i <= steps; i++) {
+        path.push({ r: a.r + sr * i, c: a.c + sc * i });
+      }
+      return path;
+    }
+
+    function highlightPath(path) {
+      document.querySelectorAll(".cell.selecting").forEach(el => el.classList.remove("selecting"));
+      for (const p of path) {
+        const el = gridEl.querySelector(`[data-r="${p.r}"][data-c="${p.c}"]`);
+        if (el) el.classList.add("selecting");
+      }
+    }
+
+    function cellFromPoint(x, y) {
+      const target = document.elementFromPoint(x, y)?.closest(".cell");
+      if (!target) return null;
+      return { r: Number(target.dataset.r), c: Number(target.dataset.c) };
+    }
+
+    gridEl.addEventListener("pointerdown", (e) => {
+      const cell = cellFromPoint(e.clientX, e.clientY);
+      if (!cell) return;
+      dragging = true;
+      startCell = cell;
+      currentPath = [cell];
+      highlightPath(currentPath);
+    });
+
+    window.addEventListener("pointermove", (e) => {
+      if (!dragging || !startCell) return;
+      const cell = cellFromPoint(e.clientX, e.clientY);
+      if (!cell) return;
+      currentPath = getPath(startCell, cell);
+      highlightPath(currentPath);
+    });
+
+    window.addEventListener("pointerup", () => {
+      if (!dragging) return;
+      dragging = false;
+      const text = currentPath.map(p => board[p.r][p.c]).join("");
+      const reversed = text.split("").reverse().join("");
+      const match = WORDS.find(w => w === text || w === reversed);
+      if (match && !foundWords.has(match)) {
+        foundWords.add(match);
+        for (const p of currentPath) foundCells.add(`${p.r},${p.c}`);
+        renderWords();
+      }
+      highlightPath([]);
+      renderGrid();
+    });
+
+    downloadBtn.addEventListener("click", async () => {
+      downloadHint.textContent = "Preparando descarga...";
+      try {
+        const res = await fetch(rewardImg.src, { cache: "no-store" });
+        if (!res.ok) throw new Error("fetch");
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "recompensa-janer-brenda.jpeg";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        downloadHint.textContent = "¡Descarga iniciada!";
+      } catch {
+        window.open(rewardImg.src, "_blank", "noopener");
+        downloadHint.textContent = "Se abrió la imagen: mantenla presionada (o clic derecho) para guardar.";
+      }
+    });
+
+    document.getElementById("reset-btn").addEventListener("click", () => {
+      foundWords.clear();
+      foundCells.clear();
+      celebrated = false;
+      downloadHint.textContent = "";
+      rewardEl.classList.remove("show");
+      buildBoard();
+    });
+
+    buildBoard();
+  </script>
+</body>
+</html>
